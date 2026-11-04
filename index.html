@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lenn - Startpagina</title>
+    <style>
+        /* Toegankelijkheid: Zwarte achtergrond en duidelijke basis */
+        body {
+            background-color: #000000;
+            color: #FFFFFF;
+            font-family: Arial, Helvetica, sans-serif; /* Goed leesbaar schreefloos lettertype */
+            margin: 0;
+            padding: 20px;
+            height: 100vh;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden; /* Voorkomt scrollen op het hele scherm */
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: #FFFFFF;
+            margin-top: 0;
+            margin-bottom: 30px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Container voor de 3 grote knoppen NAAST elkaar */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px; /* Breder gemaakt voor horizontale indeling */
+            box-sizing: border-box;
+        }
+
+        /* De grote klikbare fotoknop */
+        .project-knop {
+            display: flex;
+            flex-direction: column;
+            text-decoration: none;
+            background-color: #111111;
+            border: 8px solid #FF0000; /* Dik rood kader */
+            border-radius: 16px;
+            overflow: hidden;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+            cursor: pointer;
+        }
+
+        /* Container voor de foto om in te zoomen */
+        .foto-wrapper {
+            width: 100%;
+            height: 200px; /* Iets verlaagd om binnen het scherm te passen */
+            overflow: hidden;
+            background-color: #222;
+        }
+
+        .project-knop img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+            display: block;
+        }
+
+        /* De tekst onder de foto */
+        .knop-titel {
+            color: #FFFFFF;
+            font-size: 1.8rem; /* Extra grote letters voor visus */
+            font-weight: bold;
+            text-align: center;
+            padding: 15px 10px;
+            margin: 0;
+            background-color: #000000;
+            border-top: 4px solid #FF0000;
+            transition: border-color 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        /* EFFECTEN BIJ MOUSEOVER (Aanwijzen met de muis) */
+        .project-knop:hover {
+            transform: scale(1.05); /* De hele knop wordt 5% groter */
+            border-color: #FFFF00; /* Kader wordt felgeel */
+        }
+
+        .project-knop:hover img {
+            transform: scale(1.1); /* De foto in de knop zoomt extra in */
+        }
+
+        .project-knop:hover .knop-titel {
+            border-top-color: #FFFF00; /* Scheidingslijn wordt ook geel */
+        }
+
+        /* Extra focus-effect voor als er met het toetsenbord (Tab) genavigeerd wordt */
+        .project-knop:focus {
+            outline: none;
+            border-color: #FFFF00;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Kies een oefening</h1>
+
+    <div class="grid-container">
+
+        <!-- Knop 1: Dagen en Maanden -->
+        <a href="LENN-DAGEN-MAANDEN.html" class="project-knop">
+            <div class="foto-wrapper">
+                <img src="dagen.jpg" alt="Foto dagen en maanden">
+            </div>
+            <p class="knop-titel">dagen/maanden</p>
+        </a>
+
+        <!-- Knop 2: Woorden met a en e -->
+        <a href="woorden met a en e oefenen_LENN.html" class="project-knop">
+            <div class="foto-wrapper">
+                <img src="woorden.jpg" alt="Foto woorden met a en e">
+            </div>
+            <p class="knop-titel">woorden met a en e</p>
+        </a>
+
+        <!-- Knop 3: Engels -->
+        <a href="flitskaarten Engels september.html" class="project-knop">
+            <div class="foto-wrapper">
+                <img src="engels.jpg" alt="Foto flitskaarten Engels">
+            </div>
+            <p class="knop-titel">engels</p>
+        </a>
+
+    </div>
+
+</body>
+</html>

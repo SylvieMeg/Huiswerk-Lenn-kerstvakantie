@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flitskaarten Engels</title>
+  <style>
+    /* Century Gothic / Quicksand met fallback voor ronde letters 'a' en 'g' */
+    @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@700&display=swap');
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Century Gothic', 'Quicksand', sans-serif;
+      font-weight: bold;
+    }
+
+    body, html {
+      height: 100%;
+      width: 100%;
+      overflow: hidden; /* Voorkomt scrollen op 100% zoom */
+      background-color: #f4f4f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Startscherm en Gamescherm containers */
+    .screen {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Startscherm Layout */
+    .menu-container {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+      width: 100%;
+      max-width: 650px;
+    }
+
+    .mode-btn-wrapper {
+      display: flex;
+      align-items: center;
+      background: white;
+      border: 4px solid #333;
+      border-radius: 20px;
+      padding: 15px 25px;
+      cursor: pointer;
+      box-shadow: 0 8px 0 #333;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    .mode-btn-wrapper:active {
+      transform: translateY(4px);
+      box-shadow: 0 4px 0 #333;
+    }
+
+    .mode-btn-content {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      font-size: clamp(28px, 4.5vw, 42px);
+    }
+
+    /* Instellingenpaneel onderaan de startpagina */
+    .settings-panel {
+      margin-top: 35px;
+      background: #e8e8e8;
+      border: 3px solid #333;
+      border-radius: 20px;
+      padding: 20px;
+      width: 100%;
+      max-width: 650px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .settings-title {
+      font-size: 20px;
+      color: #333;
+    }
+
+    .settings-options {
+      display: flex;
+      gap: 15px;
+      width: 100%;
+    }
+
+    .toggle-btn {
+      flex: 1;
+      background: white;
+      border: 3px solid #333;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 18px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #333;
+      transition: all 0.1s;
+    }
+
+    .toggle-btn.active {
+      background: #333;
+      color: white;
+      box-shadow: none;
+      transform: translateY(4px);
+    }
+
+    /* Audio en Actie Knoppen */
+    .audio-btn {
+      background: #333;
+      border: none;
+      border-radius: 50%;
+      width: clamp(65px, 8.5vw, 85px);
+      height: clamp(65px, 8.5vw, 85px);
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      font-size: clamp(30px, 4vw, 40px);
+      margin-left: 15px;
+      flex-shrink: 0;
+    }
+
+    .audio-btn:active {
+      background: #555;
+    }
+
+    /* Hoofdlayout Oefenscherm (Pijl - Kaart - Pijl) */
+    .game-layout {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 10px;
+    }
+
+    .nav-btn {
+      background: #333;
+      color: white;
+      border: none;
+      border-radius: 15px;
+      width: clamp(65px, 11vw, 100px);
+      height: calc(100% - 40px);
+      font-size: clamp(36px, 6vw, 55px);
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 6px 0 #111;
+    }
+
+    .nav-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #111;
+    }
+
+    .nav-btn:disabled {
+      background: #ccc;
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Het Kaartensysteem */
+    .cards-area {
+      flex: 1;
+      height: calc(100% - 40px);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      flex: 1;
+      border: 5px solid #333;
+      border-radius: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 30px;
+      position: relative;
+      box-shadow: 0 10px 0 #333;
+    }
+
+    /* Specifieke styling per kaarttype */
+    .question-card {
+      background-color: #FFF275; /* Geel */
+    }
+
+    .answer-card {
+      background-color: #FFF9AE; /* Lichter geel */
+    }
+
+    .card-text {
+      flex: 1;
+      text-align: center;
+      word-wrap: break-word;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+    }
+
+    .question-card .card-text {
+      font-size: clamp(45px, 7vh, 85px); /* Maximale leesbaarheid, vergroot */
+      color: #000;
+      line-height: 1.2;
+    }
+
+    .answer-card .card-text {
+      font-size: clamp(35px, 5.5vh, 65px); /* Iets kleiner dan opgave, maar fors groter dan voorheen */
+      color: #000;
+      line-height: 1.2;
+    }
+
+    /* Oogknop voor verbergen/tonen */
+    .eye-btn {
+      background: #333;
+      color: white;
+      border: none;
+      border-radius: 20px;
+      font-size: clamp(28px, 4vh, 45px);
+      padding: 20px 40px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #111;
+      margin: 0 auto;
+    }
+
+    .eye-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #111;
+    }
+    
+    /* Homeknop linksboven in het spel */
+    .home-btn {
+      position: absolute;
+      top: 10px;
+      left: 15px;
+      background: #333;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 15px;
+      font-size: 18px;
+      cursor: pointer;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- STARTSCHERM -->
+  <div id="start-screen" class="screen">
+    <div class="menu-container">
+      
+      <!-- Knop: Nederlands -> Engels -->
+      <div class="mode-btn-wrapper">
+        <div class="mode-btn-content" onclick="startApp('nl-to-en')">
+          <span>NL ➔ ENG</span>
+        </div>
+        <button class="audio-btn" onclick="speakText('Van Nederlands naar Engels', 'nl')" aria-label="Luister naar optie">🔊</button>
+      </div>
+
+      <!-- Knop: Engels -> Nederlands -->
+      <div class="mode-btn-wrapper">
+        <div class="mode-btn-content" onclick="startApp('en-to-nl')">
+          <span>ENG ➔ NL</span>
+        </div>
+        <button class="audio-btn" onclick="speakText('Van Engels naar Nederlands', 'nl')" aria-label="Luister naar optie">🔊</button>
+      </div>
+
+    </div>
+
+    <!-- Instellingenpaneel onderaan -->
+    <div class="settings-panel">
+      <div class="settings-title">⚙️ Audio-instelling voor de kaarten:</div>
+      <div class="settings-options">
+        <button id="audio-auto-btn" class="toggle-btn active" onclick="setAudioMode('auto')">🔊 Automatisch voorlezen</button>
+        <button id="audio-click-btn" class="toggle-btn" onclick="setAudioMode('click')">👆 Pas na klik op luidspreker</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OFENSCHERM -->
+  <div id="game-screen" class="screen hidden">
+    <button class="home-btn" onclick="goHome()">🏠 Start</button>
+    
+    <div class="game-layout">
+      <!-- Linker Navigatiepijl -->
+      <button id="prev-btn" class="nav-btn" onclick="prevCard()">◀</button>
+
+      <!-- Centraal Kaartengedeelte -->
+      <div class="cards-area">
+        
+        <!-- Opgave Kaart (Geel) -->
+        <div class="card question-card">
+          <div id="question-text" class="card-text">Opgave</div>
+          <button id="question-audio" class="audio-btn">🔊</button>
+        </div>
+
+        <!-- Antwoord Kaart (Lichtgeel) -->
+        <div class="card answer-card">
+          <!-- Knop om te tonen -->
+          <button id="reveal-btn" class="eye-btn" onclick="revealAnswer()">👁️ Toon</button>
+          
+          <!-- Verborgen tekst en audio die pas verschijnen na klik -->
+          <div id="answer-text" class="card-text hidden">Antwoord</div>
+          <button id="answer-audio" class="audio-btn hidden">🔊</button>
+        </div>
+
+      </div>
+
+      <!-- Rechter Navigatiepijl -->
+      <button id="next-btn" class="nav-btn" onclick="nextCard()">▶</button>
+    </div>
+  </div>
+
+  <script>
+    // De woordenlijst ingeladen vanuit uw brondocument
+    const wordsData = [
+      { en: "monday", nl: "maandag" },
+      { en: "tuesday", nl: "dinsdag" },
+      { en: "wednesday", nl: "woensdag" },
+      { en: "thursday", nl: "donderdag" },
+      { en: "friday", nl: "vrijdag" },
+      { en: "saturday", nl: "zaterdag" },
+      { en: "sunday", nl: "zondag" },
+      { en: "tomorrow", nl: "morgen" },
+      { en: "yesterday", nl: "gisteren" },
+      { en: "today", nl: "vandaag" },
+      { en: "what day is it?", nl: "welke dag is het?" },
+      { en: "menu", nl: "menu / menukaart" },
+      { en: "soup", nl: "soep" },
+      { en: "kitchen", nl: "keuken" },
+      { en: "pepper and salt", nl: "peper en zout" },
+      { en: "milkshake", nl: "milkshake" },
+      { en: "potato", nl: "aardappel" },
+      { en: "carrots", nl: "wortels" },
+      { en: "short", nl: "kort" },
+      { en: "flying car", nl: "vliegende auto" },
+      { en: "bicycle", nl: "fiets" },
+      { en: "story", nl: "verhaal" },
+      { en: "red", nl: "rood" },
+      { en: "yellow", nl: "geel" },
+      { en: "blue", nl: "blauw" },
+      { en: "river", nl: "rivier" },
+      { en: "blue river", nl: "blauwe rivier" },
+      { en: "blue  meets red", nl: "blauw ontmoet rood" },
+      { en: "‘the red door...’", nl: "‘de rode deur...’" },
+      { en: "colours", nl: "kleuren" },
+      { en: "the colours of the rainbow", nl: "de kleuren van de regenboog" },
+      { en: "water", nl: "water" },
+      { en: "soup", nl: "soep" },
+      { en: "milk", nl: "melk" },
+      { en: "friendship", nl: "vriendschap" },
+      { en: "friend", nl: "vriend / vriendin" },
+      { en: "you are my friend", nl: "jij bent mijn vriend / vriendin" }
+    ];
+
+    let currentMode = 'nl-to-en'; 
+    let audioSetting = 'auto'; // 'auto' of 'click'
+    let shuffledWords = [];
+    let currentIndex = 0;
+
+    // Functie om de audio-instelling te wijzigen
+    function setAudioMode(mode) {
+      audioSetting = mode;
+      document.getElementById('audio-auto-btn').classList.toggle('active', mode === 'auto');
+      document.getElementById('audio-click-btn').classList.toggle('active', mode === 'click');
+    }
+
+    // Functie om de lijst willekeurig te husselen (Fisher-Yates algoritme)
+    function shuffle(array) {
+      let currentIndex = array.length, randomIndex;
+      while (currentIndex != 0) {
+        randomIndex = Math.floor(Math.random() * currentIndex);
+        currentIndex--;
+        [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+      }
+      return array;
+    }
+
+    // Start de applicatie in de gekozen modus
+    function startApp(mode) {
+      currentMode = mode;
+      shuffledWords = shuffle([...wordsData]); 
+      currentIndex = 0;
+
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+
+      showCard();
+    }
+
+    // Terug naar het startscherm
+    function goHome() {
+      window.speechSynthesis.cancel(); 
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('start-screen').classList.remove('hidden');
+    }
+
+    // Toon de huidige kaart op basis van de index
+    function showCard() {
+      window.speechSynthesis.cancel(); 
+      
+      const currentWord = shuffledWords[currentIndex];
+      const qTextElem = document.getElementById('question-text');
+      const aTextElem = document.getElementById('answer-text');
+      const qAudioBtn = document.getElementById('question-audio');
+      const aAudioBtn = document.getElementById('answer-audio');
+      
+      // Verberg het antwoord en toon de 'Oog'-knop weer
+      document.getElementById('reveal-btn').classList.remove('hidden');
+      aTextElem.classList.add('hidden');
+      aAudioBtn.classList.add('hidden');
+
+      let qText = '';
+      let aText = '';
+      let qLang = 'nl';
+      let aLang = 'en';
+
+      if (currentMode === 'nl-to-en') {
+        qText = currentWord.nl;
+        aText = currentWord.en;
+        qLang = 'nl';
+        aLang = 'en';
+      } else {
+        qText = currentWord.en;
+        aText = currentWord.nl;
+        qLang = 'en';
+        aLang = 'nl';
+      }
+
+      // Zet de teksten klaar
+      qTextElem.textContent = qText;
+      aTextElem.textContent = aText;
+
+      // Koppel de juiste audiofuncties aan de luidsprekerknopjes
+      qAudioBtn.onclick = () => speakText(qText, qLang);
+      aAudioBtn.onclick = () => speakText(aText, aLang);
+
+      // Update navigatieknoppen status
+      document.getElementById('prev-btn').disabled = currentIndex === 0;
+      document.getElementById('next-btn').disabled = currentIndex === shuffledWords.length - 1;
+
+      // Lees de opgave automatisch voor mits de instelling op 'auto' staat
+      if (audioSetting === 'auto') {
+        speakText(qText, qLang);
+      }
+    }
+
+    // Maak het antwoord zichtbaar
+    function revealAnswer() {
+      document.getElementById('reveal-btn').classList.add('hidden');
+      document.getElementById('answer-text').classList.remove('hidden');
+      document.getElementById('answer-audio').classList.remove('hidden');
+
+      // Lees het antwoord automatisch voor mits de instelling op 'auto' staat
+      if (audioSetting === 'auto') {
+        const currentWord = shuffledWords[currentIndex];
+        const aText = currentMode === 'nl-to-en' ? currentWord.en : currentWord.nl;
+        const aLang = currentMode === 'nl-to-en' ? 'en' : 'nl';
+        
+        speakText(aText, aLang);
+      }
+    }
+
+    function nextCard() {
+      if (currentIndex < shuffledWords.length - 1) {
+        currentIndex++;
+        showCard();
+      }
+    }
+
+    function prevCard() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        showCard();
+      }
+    }
+
+    // De spraakfunctie (Web Speech API)
+    function speakText(text, langCode) {
+      window.speechSynthesis.cancel();
+
+      if (!text) return;
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      const voices = window.speechSynthesis.getVoices();
+      
+      if (langCode === 'nl') {
+        const beVoice = voices.find(v => v.lang === 'nl-BE' || v.lang.startsWith('nl-BE')) || 
+                        voices.find(v => v.lang.startsWith('nl'));
+        if (beVoice) utterance.voice = beVoice;
+        utterance.lang = 'nl-BE';
+      } else if (langCode === 'en') {
+        const gbVoice = voices.find(v => v.lang === 'en-GB' || v.lang.startsWith('en-GB')) || 
+                        voices.find(v => v.lang.startsWith('en'));
+        if (gbVoice) utterance.voice = gbVoice;
+        utterance.lang = 'en-GB';
+      }
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    window.speechSynthesis.onvoiceschanged = () => {
+      window.speechSynthesis.getVoices();
+    };
+  </script>
+</body>
+</html>
